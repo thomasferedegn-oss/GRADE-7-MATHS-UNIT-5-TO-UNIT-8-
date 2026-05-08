@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Math Quiz - Chapters 5, 6 & 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+        .correct { background-color: #10b981 !important; color: white; border-color: #059669; }
+        .wrong { background-color: #ef4444 !important; color: white; border-color: #dc2626; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white py-6 shadow-lg">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold">Grade 7 Mathematics Quiz</h1>
+            <p class="text-blue-100 mt-2">Chapters 5, 6 & 7 Assessment</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-3xl">
+        
+        <!-- Registration Screen -->
+        <div id="reg-screen" class="bg-white rounded-xl shadow-md p-8 fade-in">
+            <h2 class="text-xl font-semibold mb-6 text-slate-800 border-b pb-2">Student Information</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Full Name / ሙሉ ስም</label>
+                    <input type="text" id="student-name" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Student ID / መታወቂያ ቁጥር</label>
+                    <input type="text" id="student-id" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Enter your ID number">
+                </div>
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg transition-colors shadow-lg mt-4">
+                    START QUIZ / ፈተናውን ጀምር
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden space-y-6 fade-in">
+            <!-- Progress Bar -->
+            <div class="bg-white p-4 rounded-xl shadow-sm">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-text" class="text-sm font-bold text-blue-600">Question 1 of 80</span>
+                    <span id="score-text" class="text-sm font-medium text-slate-500">Score: 0</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 1.25%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+                <div id="question-container">
+                    <h3 id="question-text" class="text-lg md:text-xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                        Question loading...
+                    </h3>
+                    <div id="options-grid" class="grid grid-cols-1 gap-3">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+
+                <!-- Feedback Section -->
+                <div id="feedback-area" class="hidden mt-6 p-4 rounded-lg border-l-4">
+                    <p id="explanation-en" class="font-medium text-slate-800 italic"></p>
+                    <p id="explanation-am" class="mt-2 text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center gap-4">
+                <button id="prev-btn" onclick="prevQuestion()" class="flex-1 py-3 px-4 bg-white border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-50 font-semibold transition-all disabled:opacity-50">
+                    Back
+                </button>
+                <button id="skip-btn" onclick="nextQuestion()" class="flex-1 py-3 px-4 bg-amber-50 border border-amber-200 text-amber-700 rounded-lg hover:bg-amber-100 font-semibold transition-all">
+                    Skip
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="hidden flex-1 py-3 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all shadow-md">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-white rounded-xl shadow-lg p-8 text-center fade-in">
+            <div class="mb-6">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 text-green-600 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-800">Quiz Completed!</h2>
+                <p class="text-slate-500 mt-2">Well done, <span id="res-name" class="font-bold text-slate-700"></span></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-blue-600 uppercase font-bold tracking-wider">Score</p>
+                    <p id="final-score" class="text-3xl font-black text-blue-800">0/80</p>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <p class="text-sm text-purple-600 uppercase font-bold tracking-wider">Percentage</p>
+                    <p id="final-percent" class="text-3xl font-black text-purple-800">0%</p>
+                </div>
+            </div>
+
+            <button onclick="sendEmail()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                </svg>
+                SEND SCORE TO TEACHER
+            </button>
+            <p class="text-xs text-slate-400 mt-4 italic">Email: mesayferedegn2@gmail.com</p>
+        </div>
+
+    </main>
+
+    <script>
+        const quizData = [
+            // CHAPTER 5
+            { q: "A triangle with all three sides of different lengths is called:", o: ["Isosceles", "Equilateral", "Scalene", "Right-angled"], a: 2, exEn: "Scalene triangles have three unequal sides.", exAm: "ስካሊን ትሪያንግል ሶስቱም ጎኖቹ የተለያዩ ርዝመት ያላቸው ናቸው::" },
+            { q: "What is the sum of the interior angles of any triangle?", o: ["90°", "180°", "270°", "360°"], a: 1, exEn: "The interior angles of any triangle always add up to 180 degrees.", exAm: "የማንኛውም ትሪያንግል የውስጥ ማዕዘኖች ድምር ሁል ጊዜ 180 ዲግሪ ነው::" },
+            { q: "If two angles of a triangle are 45° and 75°, the third angle is:", o: ["60°", "50°", "70°", "80°"], a: 0, exEn: "180 - (45 + 75) = 60°.", exAm: "180 - (45 + 75) = 60 ዲግሪ ይሆናል::" },
+            { q: "A triangle that contains one angle of 90° is classified as:", o: ["Acute", "Obtuse", "Right-angled", "Equiangular"], a: 2, exEn: "A right-angled triangle has exactly one 90-degree angle.", exAm: "ባለ ቀኝ ማዕዘን ትሪያንግል አንድ 90 ዲግሪ የሆነ ማዕዘን አለው::" },
+            { q: "The formula for the area of a triangle with base b and height h is:", o: ["A = bh", "A = 1/2 bh", "A = 2bh", "A = b + h"], a: 1, exEn: "Area is half of the base multiplied by the height.", exAm: "የትሪያንግል ስፋት ግማሽ የመሠረት እና የከፍታ ብዜት ነው::" },
+            { q: "Find the area of a triangle with a base of 12 cm and a height of 7 cm.", o: ["84 cm²", "42 cm²", "19 cm²", "38 cm²"], a: 1, exEn: "1/2 * 12 * 7 = 42 cm².", exAm: "1/2 * 12 * 7 = 42 ካሬ ሴንቲ ሜትር::" },
+            { q: "Which quadrilateral has four equal sides but not necessarily four right angles?", o: ["Rectangle", "Trapezium", "Rhombus", "Parallelogram"], a: 2, exEn: "A rhombus has 4 equal sides; if it had right angles, it would be a square.", exAm: "ሮምበስ አራት እኩል ጎኖች አሉት::" },
+            { q: "The area of a parallelogram is given by A = bh. If area is 60 cm² and base is 12 cm, height is:", o: ["5 cm", "720 cm", "48 cm", "10 cm"], a: 0, exEn: "h = Area / base = 60 / 12 = 5.", exAm: "ከፍታ = ስፋት ለ መሠረት ሲካፈል: 60/12 = 5::" },
+            { q: "A trapezium has parallel sides of 8 cm and 12 cm, and height 5 cm. Area is:", o: ["100 cm²", "50 cm²", "40 cm²", "60 cm²"], a: 1, exEn: "A = 1/2(b1+b2)h = 1/2(20)5 = 50.", exAm: "A = 1/2(8+12)5 = 50 ካሬ ሴንቲ ሜትር::" },
+            { q: "The distance around a circle is called its:", o: ["Diameter", "Radius", "Area", "Circumference"], a: 3, exEn: "Circumference is the perimeter of a circle.", exAm: "የክበብ ዙሪያ ሰርከምፈረንስ (Circumference) ይባላል::" },
+            { q: "What is the approximate value of π used in most calculations?", o: ["3.14", "22/7", "3.14159", "All of the above"], a: 3, exEn: "All these are commonly used approximations for Pi.", exAm: "እነዚህ ሁሉ የፓይ (Pi) ግምታዊ እሴቶች ናቸው::" },
+            { q: "Find the circumference of a circle with a radius of 7 cm (Use π ≈ 22/7).", o: ["22 cm", "44 cm", "154 cm", "14 cm"], a: 1, exEn: "C = 2πr = 2 * (22/7) * 7 = 44.", exAm: "ዙሪያ = 2 * (22/7) * 7 = 44 ሴንቲ ሜትር::" },
+            { q: "The area of a circle with radius r is:", o: ["2πr", "πd", "πr²", "2πr²"], a: 2, exEn: "Area of circle = Pi times radius squared.", exAm: "የክበብ ስፋት = ፓይ በሬዲየስ ስኩዌር::" },
+            { q: "If the diameter of a circle is 10 cm, what is its area? (π ≈ 3.14)", o: ["314 cm²", "78.5 cm²", "31.4 cm²", "15.7 cm²"], a: 1, exEn: "r=5, A = 3.14 * 5 * 5 = 78.5.", exAm: "ሬዲየስ 5 ነው: ስፋት = 3.14 * 5 * 5 = 78.5::" },
+            { q: "In a rhombus, the diagonals:", o: ["Are always equal", "Bisect at right angles", "Are parallel", "Never intersect"], a: 1, exEn: "Diagonals of a rhombus always bisect each other at 90 degrees.", exAm: "የሮምበስ ዳያጎናሎች እርስ በእርሳቸው በ90 ዲግሪ ይቆራረጣሉ::" },
+            { q: "A square is a special type of:", o: ["Rhombus", "Rectangle", "Parallelogram", "All of the above"], a: 3, exEn: "A square meets the definition of all these shapes.", exAm: "ስኩዌር የእነዚህ ሁሉ ቅርጾች ልዩ ዓይነት ነው::" },
+            { q: "Find perimeter of rectangle with length 15cm, width 10cm.", o: ["25 cm", "150 cm", "50 cm", "45 cm"], a: 2, exEn: "P = 2(l+w) = 2(25) = 50.", exAm: "ዙሪያ = 2(15+10) = 50 ሴንቲ ሜትር::" },
+            { q: "If area of a square is 64 cm², what is its perimeter?", o: ["8 cm", "16 cm", "32 cm", "64 cm"], a: 2, exEn: "Side=8, P = 8*4 = 32.", exAm: "ጎን = 8: ዙሪያ = 8 * 4 = 32::" },
+            { q: "A parallelogram with base 8cm and area 32cm² has height:", o: ["4 cm", "8 cm", "16 cm", "2 cm"], a: 0, exEn: "Height = 32 / 8 = 4.", exAm: "ከፍታ = 32 / 8 = 4 ሴንቲ ሜትር::" },
+            { q: "Which is true for a trapezium?", o: ["All sides equal", "Both pairs parallel", "One pair parallel", "Diagonals equal"], a: 2, exEn: "A trapezium has exactly one pair of parallel sides.", exAm: "ትራፒዚየም አንድ ጥንድ ትይዩ ጎኖች ብቻ አሉት::" },
+            { q: "Perimeter of triangle with sides 5cm, 12cm, 13cm:", o: ["30 cm", "60 cm", "25 cm", "78 cm"], a: 0, exEn: "P = 5 + 12 + 13 = 30.", exAm: "ዙሪያ = 5 + 12 + 13 = 30 ሴንቲ ሜትር::" },
+            { q: "The altitude of a triangle is another name for its:", o: ["Base", "Side", "Height", "Perimeter"], a: 2, exEn: "Altitude is the perpendicular height.", exAm: "አልቲቲዩድ ማለት የትሪያንግሉ ከፍታ ማለት ነው::" },
+            { q: "Find area of rhombus if diagonals are 6cm and 8cm.", o: ["48 cm²", "24 cm²", "14 cm²", "28 cm²"], a: 1, exEn: "A = 1/2 * d1 * d2 = 1/2 * 6 * 8 = 24.", exAm: "ስፋት = 1/2 * 6 * 8 = 24::" },
+            { q: "If circumference is 31.4 cm, radius is: (π ≈ 3.14)", o: ["5 cm", "10 cm", "2 cm", "15 cm"], a: 0, exEn: "r = C / (2π) = 31.4 / 6.28 = 5.", exAm: "ሬዲየስ = 31.4 / (2 * 3.14) = 5::" },
+            { q: "Rectangle area 48 cm², width 6 cm. Length is:", o: ["42 cm", "8 cm", "12 cm", "54 cm"], a: 1, exEn: "Length = 48 / 6 = 8.", exAm: "ርዝመት = 48 / 6 = 8 ሴንቲ ሜትር::" },
+            { q: "An isosceles triangle has:", o: ["No equal sides", "Two equal sides", "Three equal sides", "One right angle"], a: 1, exEn: "Isosceles triangles have at least two congruent sides.", exAm: "አይሶሰለስ ትሪያንግል ሁለት እኩል ጎኖች አሉት::" },
+            { q: "Ratio of circumference to diameter (C/d) is:", o: ["r", "π", "2", "r²"], a: 1, exEn: "By definition, C/d = Pi.", exAm: "በመመሪያው መሠረት C/d = ፓይ (Pi) ነው::" },
+            { q: "Area of semi-circle with radius r is:", o: ["πr²", "2πr²", "1/2 πr²", "1/4 πr²"], a: 2, exEn: "It is half the area of a full circle.", exAm: "የግማሽ ክበብ ስፋት የሙሉ ክበብ ስፋት ግማሽ ነው::" },
+            
+            // CHAPTER 6
+            { q: "Two geometric figures are congruent if they have same:", o: ["Area only", "Perimeter only", "Shape and size", "Number of sides"], a: 2, exEn: "Congruency implies identical shape and identical size.", exAm: "ኮንግሩዌንሲ ማለት ተመሳሳይ ቅርፅ እና መጠን ማለት ነው::" },
+            { q: "The symbol used to denote congruency is:", o: ["=", "≈", "≅", "~"], a: 2, exEn: "The symbol ≅ represents congruence.", exAm: "≅ የሚለው ምልክት ኮንግሩዌንሲን ይወክላል::" },
+            { q: "If ΔABC ≅ ΔDEF, which side corresponds to BC?", o: ["DE", "EF", "DF", "AB"], a: 1, exEn: "Corresponding vertices: B->E, C->F. So BC corresponds to EF.", exAm: "ተጓዳኝ ጎኖች: BC ከ EF ጋር ይዛመዳል::" },
+            { q: "If two line segments have the same length, they are:", o: ["Similar", "Parallel", "Congruent", "Perpendicular"], a: 2, exEn: "Equal length segments are congruent.", exAm: "እኩል ርዝመት ያላቸው መስመሮች ኮንግሩዌንት ይባላሉ::" },
+            { q: "Two circles are congruent if they have the same:", o: ["Center", "Diameter or radius", "Chord length", "Circumference only"], a: 1, exEn: "The radius determines the size of the circle.", exAm: "ሁለት ክበቦች እኩል ሬዲየስ ካላቸው ኮንግሩዌንት ናቸው::" },
+            { q: "SAS Congruence Postulate requires:", o: ["Any 2 sides and any angle", "2 sides and included angle", "2 angles and included side", "3 sides"], a: 1, exEn: "The angle must be between the two sides.", exAm: "ማዕዘኑ በሁለቱ እኩል ጎኖች መካከል መሆን አለበት::" },
+            { q: "In SSS, 'SSS' stands for:", o: ["Side-Side-Side", "Side-Surface-Shape", "Standard-Side-Segment", "Size-Shape-Side"], a: 0, exEn: "Side-Side-Side congruence.", exAm: "ጎን-ጎን-ጎን ማለት ነው::" },
+            { q: "If ΔPQR ≅ ΔXYZ, then ∠Q is congruent to:", o: ["∠X", "∠Y", "∠Z", "∠P"], a: 1, exEn: "Q is the second letter, matching Y.", exAm: "የመጀመሪያው ሁለተኛ ፊደል ከሁለተኛው ሁለተኛ ፊደል ጋር ይዛመዳል::" },
+            { q: "Which is NOT a criteria for triangle congruence?", o: ["SSS", "SAS", "AAA", "ASA"], a: 2, exEn: "AAA only proves similarity, not congruence.", exAm: "AAA ተመሳሳይነትን እንጂ ኮንግሩዌንሲን አያረጋግጥም::" },
+            { q: "ASA criterion states triangles are congruent if:", o: ["2 sides, 1 angle equal", "2 angles, included side equal", "3 angles equal", "Hypotenuse, side equal"], a: 1, exEn: "Angle-Side-Angle.", exAm: "ማዕዘን-ጎን-ማዕዘን ማለት ነው::" },
+            { q: "Two squares are always congruent if they have same:", o: ["Perimeter", "Diagonal length", "Side length", "All of the above"], a: 3, exEn: "Any one of these being equal forces the squares to be identical.", exAm: "እነዚህ ሁሉ እኩል ከሆኑ ስኩዌሮቹ ተመሳሳይ ይሆናሉ::" },
+            { q: "If two triangles are congruent, their areas are:", o: ["Different", "Equal", "Doubled", "Half"], a: 1, exEn: "Congruent figures occupy the same amount of space.", exAm: "ኮንግሩዌንት የሆኑ ቅርጾች ስፋታቸው እኩል ነው::" },
+            { q: "The RHS congruence theorem applies to:", o: ["Scalene", "Isosceles", "Right-angled", "Equilateral"], a: 2, exEn: "Right-angle, Hypotenuse, Side.", exAm: "RHS የሚያገለግለው ለቀኝ ማዕዘን ትሪያንግሎች ነው::" },
+            { q: "If ΔABC ≅ ΔPQR, and AB = 5 cm, then PQ is:", o: ["10 cm", "5 cm", "2.5 cm", "Unknown"], a: 1, exEn: "Corresponding sides are equal.", exAm: "ተጓዳኝ ጎኖች እኩል ናቸው::" },
+            { q: "Congruent figures, when overlapped, will:", o: ["Leave gaps", "Overlap partially", "Cover exactly", "Have diff centers"], a: 2, exEn: "They are identical copies.", exAm: "ልክ እርስ በእርሳቸው ይገጣጠማሉ::" },
+            { q: "Two angles are congruent if they have:", o: ["Same vertex", "Same degree measure", "Same arm length", "Same orientation"], a: 1, exEn: "Only the measure determines angle congruence.", exAm: "ማዕዘኖቹ እኩል ዲግሪ ካላቸው ኮንግሩዌንት ናቸው::" },
+            { q: "In ΔABC, if AB=AC and AD bisects ∠A, ΔABD ≅ ΔACD by:", o: ["SSS", "SAS", "AAA", "SSA"], a: 1, exEn: "Side (AB=AC), Angle (bisected), Side (AD common).", exAm: "በ SAS (ጎን-ማዕዘን-ጎን) ይረጋገጣል::" },
+            { q: "CPCT stands for:", o: ["Parts differ", "Corresponding parts equal", "Only angles equal", "Only sides equal"], a: 1, exEn: "Corresponding Parts of Congruent Triangles.", exAm: "የኮንግሩዌንት ትሪያንግል ተጓዳኝ ክፍሎች እኩል ናቸው ማለት ነው::" },
+            { q: "If ΔLMN ≅ ΔSTU, the perimeter of ΔLMN is:", o: ["Greater", "Less", "Equal", "Twice"], a: 2, exEn: "Identical triangles have identical perimeters.", exAm: "ኮንግሩዌንት ከሆኑ ዙሪያቸውም እኩል ነው::" },
+            { q: "Property used when a side is shared (e.g., BD=BD):", o: ["Symmetric", "Transitive", "Reflexive", "Associative"], a: 2, exEn: "Reflexive property: a thing is equal to itself.", exAm: "ሪፍሌክሲቭ ፕሮፐርቲ: አንድ ነገር ከራሱ ጋር እኩል ነው ይላል::" },
+            { q: "Two rectangles are congruent if:", o: ["Areas equal", "Perimeters equal", "Length/Width equal", "4 right angles"], a: 2, exEn: "Corresponding dimensions must match.", exAm: "ርዝመታቸው እና ወርዳቸው እኩል መሆን አለበት::" },
+            { q: "If 3 angles match, the triangles are:", o: ["Congruent", "Similar", "Right-angled", "Scalene"], a: 1, exEn: "AAA proves similarity, not necessarily same size.", exAm: "AAA ተመሳሳይነትን (Similarity) ያሳያል::" },
+            { q: "AAS congruence rule describes:", o: ["2 angles, included side", "2 sides, included angle", "2 angles, non-included side", "3 sides"], a: 2, exEn: "Angle-Angle-Side.", exAm: "ማዕዘን-ማዕዘን-ጎን ማለት ነው::" },
+            { q: "If ΔABC ≅ ΔDEF, then ∠C + ∠B equals:", o: ["∠F + ∠E", "∠D + ∠E", "∠D + ∠F", "180°"], a: 0, exEn: "Corresponding angles are equal, so their sums match.", exAm: "ተጓዳኝ ማዕዘኖች እኩል ስለሆኑ ድምራቸውም እኩል ነው::" },
+            { q: "Congruency relation is:", o: ["Reflexive", "Symmetric", "Transitive", "All of the above"], a: 3, exEn: "It is an equivalence relation.", exAm: "እነዚህን ሁሉ ባህሪያት ያሟላል::" },
+            { q: "If SSA is satisfied, triangles are:", o: ["Always congruent", "Never congruent", "Not necessarily congruent", "Right-angled"], a: 2, exEn: "SSA is not a valid general congruence criterion.", exAm: "SSA ሁልጊዜ ኮንግሩዌንሲን አያረጋግጥም::" },
+            { q: "Medians in congruent triangles corresponding to equal sides are:", o: ["Parallel", "Perpendicular", "Equal", "Not related"], a: 2, exEn: "Corresponding parts are always congruent.", exAm: "ተጓዳኝ ሜዲያኖችም እኩል ናቸው::" },
+            
+            // CHAPTER 7
+            { q: "Sum of observations divided by total number is:", o: ["Mode", "Median", "Mean", "Range"], a: 2, exEn: "This is the definition of the Arithmetic Mean.", exAm: "ይህ የአማካይ (Mean) ትርጓሜ ነው::" },
+            { q: "Mean of 10, 15, 20, 25, 30:", o: ["15", "20", "25", "100"], a: 1, exEn: "100 / 5 = 20.", exAm: "ድምር 100 ለ 5 ሲካፈል 20 ይሆናል::" },
+            { q: "Value appearing most frequently is:", o: ["Mean", "Median", "Mode", "Average"], a: 2, exEn: "Mode is the most common score.", exAm: "ሞድ (Mode) ማለት በብዛት የሚደጋገም ቁጥር ነው::" },
+            { q: "Mode of 2, 3, 5, 2, 7, 2, 8, 3:", o: ["2", "3", "5", "8"], a: 0, exEn: "2 appears three times.", exAm: "2 ሶስት ጊዜ ተደጋግሟል::" },
+            { q: "To find median, data must be:", o: ["Added", "Multiplied", "Arranged in order", "Divided by 2"], a: 2, exEn: "Median requires sorted data.", exAm: "ሜዲያንን ለማግኘት ቁጥሮቹን በቅደም ተከተል ማስቀመጥ ያስፈልጋል::" },
+            { q: "Median of 4, 7, 1, 9, 5:", o: ["1", "9", "5", "4"], a: 2, exEn: "Ordered: 1, 4, 5, 7, 9. Middle is 5.", exAm: "በቅደም ተከተል: 1, 4, 5, 7, 9: መሃል ላይ ያለው 5 ነው::" },
+            { q: "Mode for 12, 18, 12, 14, 15, 12, 21:", o: ["12", "14", "15", "21"], a: 0, exEn: "12 is the most frequent.", exAm: "12 በብዛት ተደጋግሟል::" },
+            { q: "Difference between highest and lowest values is:", o: ["Mean", "Median", "Mode", "Range"], a: 3, exEn: "Range = Max - Min.", exAm: "ሬንጅ (Range) ማለት በትልቁ እና በትንሹ ቁጥር መካከል ያለው ልዩነት ነው::" },
+            { q: "Range 15, smallest 4. Largest value is:", o: ["11", "19", "60", "15"], a: 1, exEn: "4 + 15 = 19.", exAm: "4 + 15 = 19 ይሆናል::" },
+            { q: "Mean of 3 numbers is 18. Sum is:", o: ["6", "18", "54", "36"], a: 2, exEn: "Sum = Mean * Count = 18 * 3 = 54.", exAm: "ድምር = 18 * 3 = 54::" },
+            { q: "Median of 10, 2, 8, 6:", o: ["6", "8", "7", "5"], a: 2, exEn: "Ordered: 2, 6, 8, 10. (6+8)/2 = 7.", exAm: "በቅደም ተከተል: 2, 6, 8, 10: መሃል ላይ ያሉት (6+8)/2 = 7::" },
+            { q: "Data set with two modes is called:", o: ["Uni-modal", "Bi-modal", "Multi-modal", "Non-modal"], a: 1, exEn: "Bi means two.", exAm: "ባይ-ሞዳል (Bi-modal) ማለት ሁለት ሞድ ያለው ማለት ነው::" },
+            { q: "Graph using bars of equal width:", o: ["Pie chart", "Line graph", "Bar graph", "Scatter plot"], a: 2, exEn: "Bar graphs use rectangles to show frequencies.", exAm: "ባር ግራፍ መረጃን በባሮች ይወክላል::" },
+            { q: "In pie chart, total percentage must be:", o: ["180%", "360%", "100%", "50%"], a: 2, exEn: "A full circle is 100%.", exAm: "ሙሉ የፓይ ቻርት ድምር 100% ነው::" },
+            { q: "Line graph is best for:", o: ["Parts of whole", "Trends over time", "Most frequent", "Categorical"], a: 1, exEn: "Lines show change over intervals.", exAm: "ላይን ግራፍ በጊዜ ሂደት ያለን ለውጥ ለማሳየት ይጠቅማል::" },
+            { q: "Mean of 6, 0, 9, 5:", o: ["5", "6.6", "4", "5.5"], a: 0, exEn: "20 / 4 = 5.", exAm: "ድምር 20 ለ 4 ሲካፈል 5 ይሆናል::" },
+            { q: "Mean of 5 numbers is 10. Four are 8, 12, 7, 13. Fifth is:", o: ["10", "50", "15", "5"], a: 0, exEn: "Total sum must be 50. 50 - 40 = 10.", exAm: "ድምሩ 50 መሆን አለበት:: 50 - 40 = 10::" },
+            { q: "Middle value for even number of items is:", o: ["Mode", "Avg of 2 middle", "Smallest", "Largest"], a: 1, exEn: "Average the two central values.", exAm: "የሁለቱ መሃል ላይ ያሉ ቁጥሮች አማካይ ይወሰዳል::" },
+            { q: "Pie chart represents data using:", o: ["Square", "Triangle", "Circle", "Line"], a: 2, exEn: "Pie charts are circular.", exAm: "የፓይ ቻርት በክበብ መልክ የሚዘጋጅ ገላጭ ነው::" },
+            { q: "If category is 25%, central angle is:", o: ["25°", "90°", "100°", "45°"], a: 1, exEn: "0.25 * 360 = 90.", exAm: "0.25 * 360 = 90 ዲግሪ::" },
+            { q: "Heights: 140, 150, 140, 160, 170. Range:", o: ["10 cm", "20 cm", "30 cm", "140 cm"], a: 2, exEn: "170 - 140 = 30.", exAm: "170 - 140 = 30 ሴንቲ ሜትር::" },
+            { q: "Data collected by researcher themselves:", o: ["Primary", "Secondary", "Raw", "Grouped"], a: 0, exEn: "First-hand data is primary.", exAm: "ቀጥታ ከምንጩ የሚሰበሰብ መረጃ ፕራይመሪ ይባላል::" },
+            { q: "Info from books or internet is:", o: ["Primary", "Secondary", "Mode", "Mean"], a: 1, exEn: "Second-hand data is secondary.", exAm: "ከመጽሐፍት ወይም ከኢንተርኔት የሚገኝ መረጃ ሰከንደሪ ይባላል::" },
+            { q: "Mean of first five natural numbers (1-5):", o: ["2", "3", "4", "5"], a: 1, exEn: "15 / 5 = 3.", exAm: "15 ለ 5 ሲካፈል 3 ይሆናል::" },
+            { q: "In bar graph, height represents:", o: ["Category name", "Frequency", "Range", "Median"], a: 1, exEn: "Height shows the count or value.", exAm: "የባሩ ቁመት ድግግሞሽን ወይም ዋጋን ያሳያል::" }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let studentInfo = { name: "", id: "" };
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+
+            if (!name || !id) {
+                alert("Please enter both Name and ID Number.");
+                return;
+            }
+
+            studentInfo = { name, id };
+            document.getElementById('reg-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('question-text').innerText = `${currentQuestion + 1}. ${q.q}`;
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            q.o.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 border-2 border-slate-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all font-medium";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index);
+                
+                if (userAnswers[currentQuestion] !== null) {
+                    btn.disabled = true;
+                    if (index === q.a) btn.classList.add('correct');
+                    if (userAnswers[currentQuestion] === index && index !== q.a) btn.classList.add('wrong');
+                }
+
+                optionsGrid.appendChild(btn);
+            });
+
+            updateProgress();
+            
+            const feedbackArea = document.getElementById('feedback-area');
+            if (userAnswers[currentQuestion] !== null) {
+                showFeedback(q);
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('skip-btn').classList.add('hidden');
+            } else {
+                feedbackArea.classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('skip-btn').classList.remove('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+        }
+
+        function selectOption(index) {
+            if (userAnswers[currentQuestion] !== null) return;
+
+            userAnswers[currentQuestion] = index;
+            const q = quizData[currentQuestion];
+            
+            if (index === q.a) {
+                score++;
+            }
+
+            renderQuestion();
+        }
+
+        function showFeedback(q) {
+            const area = document.getElementById('feedback-area');
+            const isCorrect = userAnswers[currentQuestion] === q.a;
+            
+            area.classList.remove('hidden', 'bg-green-50', 'border-green-500', 'bg-red-50', 'border-red-500');
+            area.classList.add(isCorrect ? 'bg-green-50' : 'bg-red-50');
+            area.classList.add(isCorrect ? 'border-green-500' : 'border-red-500');
+
+            document.getElementById('explanation-en').innerText = `Explanation: ${q.exEn}`;
+            document.getElementById('explanation-am').innerText = `ማብራሪያ፡ ${q.exAm}`;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            document.getElementById('score-text').innerText = `Score: ${score}`;
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const percent = Math.round((score / quizData.length) * 100);
+            document.getElementById('res-name').innerText = studentInfo.name;
+            document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+            document.getElementById('final-percent').innerText = `${percent}%`;
+        }
+
+        function sendEmail() {
+            const recipient = "mesayferedegn2@gmail.com";
+            const subject = `Quiz Result: ${studentInfo.name} (${studentInfo.id})`;
+            const body = `
+Student Name: ${studentInfo.name}
+Student ID: ${studentInfo.id}
+Final Score: ${score} / ${quizData.length}
+Percentage: ${Math.round((score / quizData.length) * 100)}%
+
+Status: Completed Grade 7 Math Quiz (Chapters 5, 6, 7).
+            `;
+            
+            const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+        }
+    </script>
+</body>
+</html>
